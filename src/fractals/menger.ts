@@ -73,7 +73,7 @@ float softShadow(vec3 ro, vec3 rd) {
 
 vec3 background(vec3 rd) {
   float t = 0.5 + 0.5 * rd.y;
-  return mix(vec3(0.006, 0.007, 0.016), vec3(0.03, 0.025, 0.07), t);
+  return mix(vec3(0.16, 0.012, 0.08), vec3(0.30, 0.03, 0.16), t);
 }
 
 void main() {
@@ -102,7 +102,7 @@ void main() {
       float occ = clamp(m.y, 0.0, 1.0);
       float lvl = m.z <= 0.0 ? 0.0 : (m.z - 1.0) / max(1.0, float(u_level) - 1.0);
       lvl = u_level <= 1 ? m.z : 0.25 + 0.75 * lvl;
-      vec3 base = m.z < 0.0 ? vec3(0.95, 0.85, 0.6) : mix(u_colA, u_colB, clamp(lvl, 0.0, 1.0));
+      vec3 base = m.z < 0.0 ? vec3(0.95, 0.55, 0.75) : mix(u_colA, u_colB, clamp(lvl, 0.0, 1.0));
       float sky = 0.5 + 0.5 * n.y;
       float bac = clamp(dot(n, normalize(vec3(-light.x, 0.0, -light.z))), 0.0, 1.0);
       vec3 lin = vec3(0.0);
@@ -126,11 +126,11 @@ void main() {
 `
 
 const MATERIALS: { id: string; name: string; a: [number, number, number]; b: [number, number, number] }[] = [
-  { id: 'aurora', name: 'Aurora', a: [0.35, 0.75, 0.95], b: [0.85, 0.4, 0.95] },
-  { id: 'sandstone', name: 'Sandstone', a: [0.85, 0.65, 0.45], b: [0.55, 0.3, 0.2] },
-  { id: 'jade', name: 'Jade', a: [0.35, 0.8, 0.6], b: [0.1, 0.35, 0.4] },
-  { id: 'chalk', name: 'Chalk', a: [0.9, 0.9, 0.88], b: [0.6, 0.62, 0.7] },
-  { id: 'lava', name: 'Lava', a: [1.0, 0.6, 0.2], b: [0.6, 0.05, 0.15] },
+  { id: 'bone', name: 'Bone', a: [0.97, 0.95, 0.9], b: [0.97, 0.78, 0.35] },
+  { id: 'marigold', name: 'Marigold', a: [0.97, 0.78, 0.2], b: [0.95, 0.35, 0.2] },
+  { id: 'cobalt', name: 'Cobalt', a: [0.55, 0.68, 1.0], b: [0.2, 0.3, 0.8] },
+  { id: 'viridian', name: 'Viridian', a: [0.55, 0.9, 0.78], b: [0.15, 0.55, 0.45] },
+  { id: 'paper', name: 'Plain paper', a: [0.96, 0.955, 0.94], b: [0.96, 0.955, 0.94] },
 ]
 
 export const menger: Fractal = {
@@ -140,7 +140,9 @@ export const menger: Fractal = {
   year: '1926',
   discoverer: 'Karl Menger',
   dimension: '≈ 2.727',
-  accent: '#9dff8a',
+  field: '#8E2A6B',
+  onField: '#F5F4EF',
+  accent: '#8E2A6B',
   hint: 'Drag to rotate · scroll or pinch to zoom',
   learn: `
 <h2>The recipe</h2>
@@ -176,15 +178,15 @@ $$D = \\frac{\\log 20}{\\log 3} \\approx 2.7268$$
     const ctx = canvas.getContext('2d')!
     const W = canvas.width
     const H = canvas.height
-    ctx.fillStyle = '#0b0d17'
+    ctx.fillStyle = '#8E2A6B'
     ctx.fillRect(0, 0, W, H)
-    const size = Math.min(W, H) * 0.42
+    const size = Math.min(W, H) * 0.36
     const cx = W / 2
     const cy = H / 2 + size * 0.05
     const faces: [string, (u: number, v: number) => [number, number]][] = [
-      ['#9dff8a', (u, v) => [cx + (u - v) * size * 0.866, cy - size + (u + v) * size * 0.5]],
-      ['#4fb7a0', (u, v) => [cx - size * 0.866 + u * size * 0.866, cy - size * 0.5 + u * size * 0.5 + v * size]],
-      ['#2c6e7a', (u, v) => [cx + u * size * 0.866, cy + u * -size * 0.5 + v * size]],
+      ['#F5F4EF', (u, v) => [cx + (u - v) * size * 0.866, cy - size + (u + v) * size * 0.5]],
+      ['#F2C94C', (u, v) => [cx - size * 0.866 + u * size * 0.866, cy - size * 0.5 + u * size * 0.5 + v * size]],
+      ['#D9A21C', (u, v) => [cx + u * size * 0.866, cy + u * -size * 0.5 + v * size]],
     ]
     for (const [color, f] of faces) {
       ctx.fillStyle = color

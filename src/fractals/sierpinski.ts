@@ -9,8 +9,10 @@ const TRI: [number, number][] = [
   [1, -S3 / 3],
   [0, (2 * S3) / 3],
 ]
-const HOME_FIT = { cx: 0, cy: S3 / 6, w: 2.3, h: 2.05 }
+const HOME_FIT = { cx: 0, cy: S3 / 6 + 0.16, w: 2.4, h: 2.5 }
 const UNLIMITED = 13
+const FIELD = '#F2B705'
+const INK = '#16161A'
 
 type Mode = 'subdivide' | 'chaos' | 'pascal'
 
@@ -21,7 +23,9 @@ export const sierpinski: Fractal = {
   year: '1915',
   discoverer: 'Wacław Sierpiński',
   dimension: '≈ 1.585',
-  accent: '#ffd166',
+  field: '#F2B705',
+  onField: '#16161A',
+  accent: '#8A5D00',
   hint: 'Drag to pan · scroll or pinch to zoom: the same triangle keeps appearing',
   learn: `
 <h2>The recipe</h2>
@@ -58,15 +62,12 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
     const ctx = canvas.getContext('2d')!
     const W = canvas.width
     const H = canvas.height
-    ctx.fillStyle = '#0b0d17'
+    ctx.fillStyle = '#F2B705'
     ctx.fillRect(0, 0, W, H)
-    const s = Math.min(W / 2.3, H / 2.05)
+    const s = Math.min(W / 2.6, H / 2.3)
     const X = (x: number) => W / 2 + x * s
     const Y = (y: number) => H / 2 - (y - S3 / 6) * s
-    const g = ctx.createLinearGradient(0, 0, W, H)
-    g.addColorStop(0, '#ffd166')
-    g.addColorStop(1, '#ff6b9a')
-    ctx.fillStyle = g
+    ctx.fillStyle = '#16161A'
     ctx.beginPath()
     subdivide(TRI[0], TRI[1], TRI[2], 6, (a, b, c) => {
       ctx.moveTo(X(a[0]), Y(a[1]))
@@ -131,16 +132,8 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
 
     function background() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.fillStyle = '#0b0d17'
+      ctx.fillStyle = FIELD
       ctx.fillRect(0, 0, W, H)
-    }
-
-    function gradient() {
-      const g = ctx.createLinearGradient(sx(-1), sy(1.15), sx(1), sy(-0.58))
-      g.addColorStop(0, '#ffd166')
-      g.addColorStop(0.5, '#ff8a6b')
-      g.addColorStop(1, '#ff5fa2')
-      return g
     }
 
     // ---- Subdivision -------------------------------------------------------
@@ -148,7 +141,7 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
     function drawSubdivide() {
       background()
       // the original triangle, faintly, so the removed holes are visible
-      ctx.fillStyle = 'rgba(255,255,255,0.045)'
+      ctx.fillStyle = 'rgba(22,22,26,0.07)'
       ctx.beginPath()
       ctx.moveTo(sx(TRI[0][0]), sy(TRI[0][1]))
       ctx.lineTo(sx(TRI[1][0]), sy(TRI[1][1]))
@@ -157,7 +150,7 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
 
       const maxDepth = state.depth >= UNLIMITED ? 60 : state.depth
       drawnTriangles = 0
-      ctx.fillStyle = gradient()
+      ctx.fillStyle = INK
       ctx.beginPath()
       const rec = (a: [number, number], b: [number, number], c: [number, number], d: number) => {
         const ax = sx(a[0]), ay = sy(a[1]), bx = sx(b[0]), by = sy(b[1]), cx = sx(c[0]), cy = sy(c[1])
@@ -182,7 +175,7 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
       rec(TRI[0], TRI[1], TRI[2], maxDepth)
       ctx.fill()
       if (state.showOutline && state.depth < 9 && pz.view.scale > 0.0005) {
-        ctx.strokeStyle = 'rgba(11,13,23,0.55)'
+        ctx.strokeStyle = FIELD
         ctx.lineWidth = 1
         ctx.stroke()
       }
@@ -208,7 +201,7 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
       }
       return out
     }
-    const vColors = ['#ffd166', '#ff5fa2', '#7cf3ff', '#9dff8a', '#b77bff', '#ff9f5a', '#5ab0ff', '#ffffff']
+    const vColors = ['#16161A', '#1D3FBB', '#C8321C', '#0B6654', '#8E2A6B', '#F5F4EF', '#5B3D00', '#4A6BFF']
 
     function resetChaos() {
       count = 0
@@ -257,7 +250,7 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
       background()
       const vs = vertices()
       // polygon outline
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)'
+      ctx.strokeStyle = 'rgba(22,22,26,0.25)'
       ctx.lineWidth = 1
       ctx.beginPath()
       vs.forEach((v, i) => (i ? ctx.lineTo(sx(v[0]), sy(v[1])) : ctx.moveTo(sx(v[0]), sy(v[1]))))
@@ -269,8 +262,8 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
         const Hd = Math.round(H * dpr)
         const img = ctx.createImageData(Wd, Hd)
         const d = img.data
-        new Uint32Array(d.buffer).fill(0xff170d0b) // background #0b0d17 (little-endian RGBA)
-        const alpha = Math.max(0.25, Math.min(1, 60000 / count))
+        new Uint32Array(d.buffer).fill(0xff05b7f2) // background = FIELD (#F2B705) as little-endian RGBA
+        const alpha = Math.max(0.35, Math.min(1, 60000 / count))
         for (let i = 0; i < count; i++) {
           const x = Math.round(sx(pts[i * 2]) * dpr)
           const y = Math.round(sy(pts[i * 2 + 1]) * dpr)
@@ -299,8 +292,8 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
         ctx.beginPath()
         ctx.arc(sx(v[0]), sy(v[1]), 7, 0, Math.PI * 2)
         ctx.fill()
-        ctx.fillStyle = '#0b0d17'
-        ctx.font = '600 10px Inter Variable, sans-serif'
+        ctx.fillStyle = i === 0 || i === 1 || i === 3 || i === 4 ? '#F5F4EF' : '#16161A'
+        ctx.font = '700 10px "Schibsted Grotesk Variable", sans-serif'
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillText(String(i + 1), sx(v[0]), sy(v[1]) + 0.5)
@@ -309,21 +302,23 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
       if (lastStep && (count <= 40 || !state.running)) {
         const { from, v, to } = lastStep
         ctx.setLineDash([5, 5])
-        ctx.strokeStyle = 'rgba(255,255,255,0.7)'
+        ctx.strokeStyle = 'rgba(22,22,26,0.75)'
         ctx.lineWidth = 1.5
         ctx.beginPath()
         ctx.moveTo(sx(from[0]), sy(from[1]))
         ctx.lineTo(sx(vs[v][0]), sy(vs[v][1]))
         ctx.stroke()
         ctx.setLineDash([])
-        ctx.strokeStyle = '#fff'
+        ctx.strokeStyle = INK
         ctx.lineWidth = 2
         ctx.beginPath()
         ctx.arc(sx(from[0]), sy(from[1]), 5, 0, Math.PI * 2)
         ctx.stroke()
-        ctx.fillStyle = '#fff'
+        ctx.fillStyle = '#F5F4EF'
+        ctx.strokeStyle = INK
         ctx.beginPath()
         ctx.arc(sx(to[0]), sy(to[1]), 5, 0, Math.PI * 2)
+        ctx.stroke()
         ctx.fill()
       }
     }
@@ -341,7 +336,7 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
       let row = new Array<number>(1).fill(1)
       let big: bigint[] = [1n]
       oddCount = 0
-      const hues = ['', '#ffd166', '#ff5fa2', '#7cf3ff', '#9dff8a', '#b77bff', '#ff9f5a', '#5ab0ff']
+      const hues = ['', '#16161A', '#1D3FBB', '#C8321C', '#0B6654', '#8E2A6B', '#F5F4EF']
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       for (let r = 0; r < N; r++) {
@@ -351,7 +346,7 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
           const v = row[k]
           const x = x0 + k * cell
           if (v !== 0) oddCount++
-          ctx.fillStyle = v === 0 ? 'rgba(255,255,255,0.05)' : hues[v]
+          ctx.fillStyle = v === 0 ? 'rgba(22,22,26,0.07)' : hues[v]
           const pad = cell > 6 ? cell * 0.06 : 0
           ctx.beginPath()
           ctx.roundRect(x - cell / 2 + pad, y + pad, cell - 2 * pad, cell * 0.866 + 0.5 - 2 * pad, Math.min(6, cell * 0.18))
@@ -360,7 +355,7 @@ $$D = \\frac{\\log 3}{\\log 2} \\approx 1.585$$
             const label = showNumbers ? big[k].toString() : String(v)
             const fs = Math.min(cell * 0.42, (cell * 1.5) / Math.max(1, label.length))
             ctx.font = `600 ${fs}px "JetBrains Mono Variable", monospace`
-            ctx.fillStyle = v === 0 ? 'rgba(255,255,255,0.45)' : '#0b0d17'
+            ctx.fillStyle = v === 0 ? 'rgba(22,22,26,0.55)' : v === 6 ? '#16161A' : '#F5F4EF'
             ctx.fillText(label, x, y + cell * 0.44)
           }
         }

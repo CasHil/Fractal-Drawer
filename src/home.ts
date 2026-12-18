@@ -2,43 +2,38 @@ import { FRACTALS } from './fractals'
 import { h, mathHtml } from './ui'
 
 export function renderHome(view: HTMLElement): () => void {
-  const cards = h('div', { class: 'cards' })
+  const plates = h('nav', { class: 'plates', 'aria-label': 'Choose a fractal' })
   const thumbs: [HTMLCanvasElement, (c: HTMLCanvasElement) => void][] = []
-  FRACTALS.forEach((f, i) => {
-    const c = h('canvas', { width: 480, height: 300, 'aria-hidden': 'true' })
+  for (const f of FRACTALS) {
+    const c = h('canvas', { width: 480, height: 600, 'aria-hidden': 'true' })
     thumbs.push([c, f.thumbnail])
-    cards.append(
+    plates.append(
       h(
         'a',
-        { class: 'card', href: `#/${f.id}`, style: `--accent:${f.accent}` },
-        h('div', { class: 'thumb' }, c),
+        { class: 'plate', href: `#/${f.id}`, style: `--field:${f.field};--on-field:${f.onField}` },
+        c,
+        h('span', { class: 'plate-dim' }, h('small', {}, f.dimensionLabel ?? 'Fractal dimension'), f.dimension),
         h(
-          'div',
-          { class: 'card-body' },
-          h('span', { class: 'card-step' }, String(i + 1).padStart(2, '0')),
-          h('h3', {}, f.name),
-          h('p', { html: mathHtml(f.tagline) }),
-          h('div', { class: 'card-meta' }, h('span', {}, `${f.discoverer}, ${f.year}`), h('span', { class: 'dim' }, `D ${f.dimension}`)),
+          'span',
+          { class: 'plate-text' },
+          h('strong', {}, f.name),
+          h('span', { class: 'plate-tag', html: mathHtml(f.tagline) }),
+          h('small', {}, `${f.discoverer}, ${f.year}`),
         ),
       ),
     )
-  })
+  }
 
-  const intro = h('section', {
-    class: 'home-learn',
+  const learn = h('section', {
+    class: 'home-read',
     html: mathHtml(`
-<div class="cols">
-  <div>
-    <h2>What is a fractal?</h2>
-    <p>A fractal is a shape that looks just as detailed however far you zoom in. Many fractals are <strong>self-similar</strong>: small parts are copies of the whole. Most are built by repeating a very simple rule over and over.</p>
-    <p>Nature is full of them: ferns, broccoli, river deltas, lightning, blood vessels and coastlines all repeat their patterns across scales. The word itself was coined by Benoit Mandelbrot in 1975, from the Latin <em>fractus</em>, "broken".</p>
-  </div>
-  <div>
-    <h2>Dimensions that aren't whole numbers</h2>
-    <p>Shrink a shape by a factor $s$ and count how many copies $N$ you need to rebuild it. For ordinary shapes $N = s^D$, where $D$ is the dimension: halve a square and you need $4 = 2^2$ copies. Fractals obey the same rule, but $D$ comes out as a fraction:</p>
-    $$D = \\frac{\\log N}{\\log s}$$
-  </div>
-</div>
+<h2>What is a fractal?</h2>
+<p>A fractal is a shape that stays just as detailed however far you zoom in. Many fractals are <strong>self-similar</strong>: small parts are copies of the whole. Almost all of them come from repeating one very simple rule, over and over.</p>
+<p>Nature is full of them. Ferns, broccoli, river deltas, lightning, blood vessels and coastlines all repeat their patterns across scales. Benoit Mandelbrot coined the word in 1975, from the Latin <em>fractus</em>, "broken".</p>
+
+<h2>Dimensions that aren't whole numbers</h2>
+<p>Shrink a shape by a factor $s$ and count how many copies $N$ you need to rebuild it. For ordinary shapes, $N = s^D$ where $D$ is the dimension: halve a square and you need $4 = 2^2$ copies. Fractals follow the same rule, but $D$ comes out as a fraction.</p>
+$$D = \\frac{\\log N}{\\log s}$$
 <table class="dim-table">
   <thead><tr><th>Shape</th><th>Copies $N$</th><th>Scale $s$</th><th>Dimension $D$</th></tr></thead>
   <tbody>
@@ -50,7 +45,10 @@ export function renderHome(view: HTMLElement): () => void {
     <tr><td>Cube</td><td>27</td><td>3</td><td>3</td></tr>
   </tbody>
 </table>
-<p class="muted">The Mandelbrot and Julia sets are not exactly self-similar, so they don't fit this table, but they are fractals too: the boundary of the Mandelbrot set has dimension 2.</p>
+<p class="note">The Mandelbrot and Julia sets are not exactly self-similar, so they don't fit this table. They are fractals all the same: the edge of the Mandelbrot set has dimension 2.</p>
+
+<h2>Where to start</h2>
+<p>The plates above run from the simplest rule to the richest. The <a href="#/sierpinski">Sierpiński triangle</a> and <a href="#/koch">Koch snowflake</a> need nothing more than cutting and gluing. The <a href="#/mandelbrot">Mandelbrot set</a> and <a href="#/julia">Julia sets</a> use complex numbers, explained as you go. The <a href="#/menger">Menger sponge</a> takes the idea into three dimensions.</p>
 `),
   })
 
@@ -58,17 +56,20 @@ export function renderHome(view: HTMLElement): () => void {
     h(
       'section',
       { class: 'hero' },
-      h('p', { class: 'eyebrow' }, 'An interactive guide'),
-      h('h1', {}, 'Infinite detail from ', h('span', { class: 'grad' }, 'simple rules')),
-      h('p', { class: 'hero-sub' }, 'Build, zoom and play with five famous fractals. Each one comes with the ideas and the maths behind it, explained step by step.'),
-      h('div', { class: 'hero-cta' }, h('a', { class: 'btn primary big', href: '#/sierpinski' }, 'Start with the Sierpiński triangle'), h('a', { class: 'btn big', href: '#/mandelbrot' }, 'Jump into the Mandelbrot set')),
+      h('h1', {}, 'Five simple rules.', h('br'), 'Infinite detail.'),
+      h(
+        'div',
+        { class: 'hero-side' },
+        h('p', {}, 'Build, zoom into and play with five famous fractals. Each one explains its own recipe, its maths and its history, one step at a time.'),
+        h('a', { class: 'btn primary big', href: '#/sierpinski' }, 'Start with the Sierpiński triangle'),
+      ),
     ),
-    cards,
-    intro,
-    h('footer', { class: 'footer' }, 'Made for curious minds · ', h('a', { href: 'https://github.com/CasHil/Fractal-Drawer', target: '_blank', rel: 'noopener' }, 'Source on GitHub')),
+    plates,
+    learn,
+    h('footer', { class: 'footer' }, h('span', {}, 'Fractal Drawer'), h('a', { href: 'https://github.com/CasHil/Fractal-Drawer', target: '_blank', rel: 'noopener' }, 'Source on GitHub')),
   )
 
-  // draw thumbnails without blocking first paint
+  // Draw thumbnails one by one so the first paint isn't blocked.
   let i = 0
   let handle = 0
   const next = () => {

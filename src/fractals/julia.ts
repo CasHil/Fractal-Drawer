@@ -25,8 +25,11 @@ export const julia: Fractal = {
   tagline: 'The same formula, but now $c$ is fixed and the starting point moves. One set for every $c$.',
   year: '1918',
   discoverer: 'Gaston Julia & Pierre Fatou',
-  dimension: '1 – 2',
-  accent: '#b77bff',
+  dimension: '1 to 2',
+  dimensionLabel: 'Dimension, depending on c',
+  field: '#0E7A64',
+  onField: '#F5F4EF',
+  accent: '#0B6654',
   hint: 'Drag to pan · scroll or pinch to zoom · pick c in the mini-map (bottom right)',
   learn: `
 <h2>A whole family of fractals</h2>
@@ -59,7 +62,7 @@ export const julia: Fractal = {
 `,
 
   thumbnail(canvas) {
-    escapeThumb(canvas, (x, y) => [x, y, -0.8, 0.156], { cx: 0, cy: 0, w: 3.3 }, PALETTES[0])
+    escapeThumb(canvas, (x, y) => [x, y, -0.8, 0.156], { cx: 0, cy: 0, w: 3.1 }, PALETTES[1])
   },
 
   mount({ stage, controls, stats, params, setExport, setReset }) {
@@ -150,7 +153,7 @@ export const julia: Fractal = {
       const s = INSET.w / b.width
       const x = (state.c[0] - INSET.cx) / s + b.width / 2
       const y = -(state.c[1] - INSET.cy) / s + b.height / 2
-      ctx.strokeStyle = 'rgba(255,209,102,0.5)'
+      ctx.strokeStyle = 'rgba(22,22,26,0.45)'
       ctx.lineWidth = 1
       ctx.beginPath()
       ctx.moveTo(x, 0)
@@ -158,8 +161,8 @@ export const julia: Fractal = {
       ctx.moveTo(0, y)
       ctx.lineTo(b.width, y)
       ctx.stroke()
-      ctx.fillStyle = '#ffd166'
-      ctx.strokeStyle = '#0b0d17'
+      ctx.fillStyle = '#E4472B'
+      ctx.strokeStyle = '#F5F4EF'
       ctx.lineWidth = 2
       ctx.beginPath()
       ctx.arc(x, y, 5, 0, Math.PI * 2)
@@ -213,7 +216,7 @@ export const julia: Fractal = {
       },
     ])
 
-    const esc = escapeControls(controls, draw, { iter: 250 })
+    const esc = escapeControls(controls, draw, { iter: 250, palette: 'viridian' })
 
     const show = readout(stats)
     function updateStats(maxIter: number) {

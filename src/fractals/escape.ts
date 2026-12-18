@@ -9,27 +9,45 @@ export type Vec3 = [number, number, number]
 export interface Palette {
   id: string
   name: string
-  /** Cosine gradient: colour(t) = a + b·cos(2π(c·t + d)) */
-  a: Vec3
-  b: Vec3
-  c: Vec3
-  d: Vec3
-  interior: Vec3
+  /** Colour far outside the set: the plate the image sits on. */
+  field: string
+  /** Cyclic gradient the escape bands run through (2 to 6 stops). */
+  stops: string[]
+  /** Colour of points that never escape. */
+  interior: string
 }
 
 export const PALETTES: Palette[] = [
-  { id: 'nebula', name: 'Nebula', a: [0.5, 0.5, 0.5], b: [0.5, 0.5, 0.5], c: [1, 1, 1], d: [0.0, 0.1, 0.2], interior: [0.02, 0.02, 0.06] },
-  { id: 'ocean', name: 'Deep ocean', a: [0.5, 0.5, 0.5], b: [0.5, 0.5, 0.5], c: [1.0, 0.7, 0.4], d: [0.0, 0.15, 0.2], interior: [0.0, 0.02, 0.05] },
-  { id: 'ember', name: 'Ember', a: [0.5, 0.5, 0.5], b: [0.5, 0.5, 0.5], c: [1.0, 1.0, 0.5], d: [0.8, 0.9, 0.3], interior: [0.03, 0.01, 0.0] },
-  { id: 'rainbow', name: 'Rainbow', a: [0.5, 0.5, 0.5], b: [0.5, 0.5, 0.5], c: [1, 1, 1], d: [0.0, 0.33, 0.67], interior: [0, 0, 0] },
-  { id: 'candy', name: 'Candy', a: [0.5, 0.5, 0.5], b: [0.5, 0.5, 0.5], c: [2.0, 1.0, 0.0], d: [0.5, 0.2, 0.25], interior: [0.05, 0.0, 0.05] },
-  { id: 'moss', name: 'Moss & gold', a: [0.8, 0.5, 0.4], b: [0.2, 0.4, 0.2], c: [2.0, 1.0, 1.0], d: [0.0, 0.25, 0.25], interior: [0.02, 0.03, 0.01] },
-  { id: 'mono', name: 'Ink', a: [0.5, 0.5, 0.5], b: [0.5, 0.5, 0.5], c: [1, 1, 1], d: [0, 0, 0], interior: [0, 0, 0] },
+  { id: 'cobalt', name: 'Cobalt', field: '#1D3FBB', stops: ['#0B1A5C', '#2F57E0', '#A9C1FF', '#F5F4EF', '#F2B705', '#1D3FBB'], interior: '#0E0F14' },
+  { id: 'viridian', name: 'Viridian', field: '#0E7A64', stops: ['#062A22', '#11957A', '#9BE3CC', '#F5F4EF', '#E4472B', '#0E7A64'], interior: '#0E0F14' },
+  { id: 'vermilion', name: 'Vermilion', field: '#E4472B', stops: ['#3A0D06', '#F2B705', '#F5F4EF', '#1D3FBB', '#E4472B'], interior: '#16161A' },
+  { id: 'plum', name: 'Plum', field: '#8E2A6B', stops: ['#250A1C', '#C2479A', '#F7C6DF', '#F5F4EF', '#0E7A64', '#8E2A6B'], interior: '#0E0F14' },
+  { id: 'marigold', name: 'Marigold', field: '#F2B705', stops: ['#16161A', '#8A5D00', '#F5F4EF', '#E4472B', '#F2B705'], interior: '#16161A' },
+  { id: 'spectrum', name: 'All five', field: '#16161A', stops: ['#1D3FBB', '#0E7A64', '#F2B705', '#E4472B', '#8E2A6B'], interior: '#0E0F14' },
+  { id: 'ink', name: 'Ink on paper', field: '#F5F4EF', stops: ['#F5F4EF', '#16161A'], interior: '#16161A' },
 ]
 
+export function hexRgb(hex: string): Vec3 {
+  const n = parseInt(hex.slice(1), 16)
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+}
+
+/** Same colour function as the shader, for CPU thumbnails. */
 export function paletteColor(p: Palette, t: number): Vec3 {
-  const f = (i: 0 | 1 | 2) => p.a[i] + p.b[i] * Math.cos(2 * Math.PI * (p.c[i] * t + p.d[i]))
-  return [f(0), f(1), f(2)]
+  const n = p.stops.length
+  const x = (((t % 1) + 1) % 1) * n
+  const i = Math.floor(x)
+  const f = x - i
+  const a = hexRgb(p.stops[i % n])
+  const b = hexRgb(p.stops[(i + 1) % n])
+  const e = f * f * (3 - 2 * f)
+  return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e]
+}
+
+/** Blend weight of the band colour over the field, by smooth iteration count. */
+export function fieldMix(sn: number): number {
+  const u = Math.min(1, Math.max(0, (sn - 2) / 14))
+  return u * u * (3 - 2 * u)
 }
 
 const VERT = `
@@ -48,9 +66,25 @@ uniform vec2 u_c;
 uniform int u_bands;         // 1 = show integer iteration bands
 uniform float u_density;
 uniform float u_offset;
-uniform vec3 u_pa, u_pb, u_pc, u_pd, u_interior;
+uniform vec3 u_stops[6];
+uniform int u_nstops;
+uniform vec3 u_field, u_interior;
 
-vec3 pal(float t) { return u_pa + u_pb * cos(6.2831853 * (u_pc * t + u_pd)); }
+vec3 stop(int i) {
+  vec3 c = u_stops[0];
+  for (int k = 1; k < 6; k++) if (k == i) c = u_stops[k];
+  return c;
+}
+
+vec3 pal(float t) {
+  float n = float(u_nstops);
+  float x = fract(t) * n;
+  float fi = floor(x);
+  int i = int(fi);
+  int j = i + 1 >= u_nstops ? 0 : i + 1;
+  float f = x - fi;
+  return mix(stop(i), stop(j), f * f * (3.0 - 2.0 * f));
+}
 
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * u_res) * u_scale + u_center;
@@ -83,7 +117,7 @@ void main() {
   if (u_bands == 1) sn = floor(sn);
   vec3 col = pal(sqrt(max(sn, 0.0)) * u_density + u_offset);
   // A gentle glow near the set boundary.
-  col *= mix(0.06, 1.0, smoothstep(1.5, 16.0, sn));
+  col = mix(u_field, col, smoothstep(2.0, 16.0, sn));
   gl_FragColor = vec4(col, 1.0);
 }
 `
@@ -120,7 +154,7 @@ export function createEscapeRenderer(canvas: HTMLCanvasElement): EscapeRenderer 
   const U = {
     res: u('u_res'), center: u('u_center'), scale: u('u_scale'), maxIter: u('u_maxIter'), mode: u('u_mode'), c: u('u_c'),
     bands: u('u_bands'), density: u('u_density'), offset: u('u_offset'),
-    pa: u('u_pa'), pb: u('u_pb'), pc: u('u_pc'), pd: u('u_pd'), interior: u('u_interior'),
+    stops: u('u_stops'), nstops: u('u_nstops'), field: u('u_field'), interior: u('u_interior'),
   }
   return {
     ok: true,
@@ -148,11 +182,12 @@ export function createEscapeRenderer(canvas: HTMLCanvasElement): EscapeRenderer 
       gl.uniform1i(U.bands, p.bands ? 1 : 0)
       gl.uniform1f(U.density, p.density)
       gl.uniform1f(U.offset, p.offset)
-      gl.uniform3fv(U.pa, p.palette.a)
-      gl.uniform3fv(U.pb, p.palette.b)
-      gl.uniform3fv(U.pc, p.palette.c)
-      gl.uniform3fv(U.pd, p.palette.d)
-      gl.uniform3fv(U.interior, p.palette.interior)
+      const stops = new Float32Array(18)
+      p.palette.stops.slice(0, 6).forEach((h, i) => stops.set(hexRgb(h), i * 3))
+      gl.uniform3fv(U.stops, stops)
+      gl.uniform1i(U.nstops, Math.min(6, p.palette.stops.length))
+      gl.uniform3fv(U.field, hexRgb(p.palette.field))
+      gl.uniform3fv(U.interior, hexRgb(p.palette.interior))
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
     dispose() {
@@ -202,8 +237,8 @@ export interface EscapeControls {
 }
 
 /** Iterations, colours and colour animation controls, shared by Mandelbrot and Julia. */
-export function escapeControls(parent: HTMLElement, onChange: () => void, defaults: { iter: number }): EscapeControls {
-  const state = { maxIter: defaults.iter, bands: false, density: 0.12, offset: 0, palette: PALETTES[0], auto: true, cycle: false }
+export function escapeControls(parent: HTMLElement, onChange: () => void, defaults: { iter: number; palette: string }): EscapeControls {
+  const state = { maxIter: defaults.iter, bands: false, density: 0.12, offset: 0, palette: PALETTES.find((p) => p.id === defaults.palette) ?? PALETTES[0], auto: true, cycle: false }
 
   const g = group(parent, 'Detail')
   const iter = slider(g, { label: 'Max iterations', min: 20, max: 3000, step: 10, value: state.maxIter, hint: 'How many times $z \\mapsto z^2 + c$ is applied before we decide a point "stays bounded".' }, (v) => {

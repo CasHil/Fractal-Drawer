@@ -22,9 +22,15 @@ export interface Fractal {
   discoverer: string
   /** Hausdorff / similarity dimension shown as a chip, e.g. "≈ 1.585". */
   dimension: string
+  /** Label for the dimension figure, when it isn't the plain fractal dimension. */
+  dimensionLabel?: string
   /** Interaction hint shown on the stage. */
   hint: string
-  /** Accent colour for cards and chips. */
+  /** The fractal's colour plate: the stage ground and its identity colour. */
+  field: string
+  /** Text and line colour that reads on the field. */
+  onField: string
+  /** The identity colour darkened enough to use as text on paper. */
   accent: string
   /** Learning content: trusted HTML with $…$ math. */
   learn: string

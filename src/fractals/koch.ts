@@ -54,7 +54,9 @@ export const koch: Fractal = {
   year: '1904',
   discoverer: 'Helge von Koch',
   dimension: '≈ 1.262',
-  accent: '#8ad8ff',
+  field: '#E4472B',
+  onField: '#16161A',
+  accent: '#B3321A',
   hint: 'Drag to pan · scroll or pinch to zoom into the coastline',
   learn: `
 <h2>The recipe</h2>
@@ -89,20 +91,17 @@ $$D = \\frac{\\log 4}{\\log 3} \\approx 1.2619$$
     const ctx = canvas.getContext('2d')!
     const W = canvas.width
     const H = canvas.height
-    ctx.fillStyle = '#0b0d17'
+    ctx.fillStyle = '#E4472B'
     ctx.fillRect(0, 0, W, H)
     const p = kochPoints('snowflake', 4, Math.PI / 3)
-    const s = Math.min(W, H) / 2.5
+    const s = Math.min(W, H) / 2.9
     ctx.beginPath()
     for (let i = 0; i < p.length; i += 2) ctx.lineTo(W / 2 + p[i] * s, H / 2 - p[i + 1] * s)
     ctx.closePath()
-    const g = ctx.createLinearGradient(0, 0, W, H)
-    g.addColorStop(0, '#8ad8ff')
-    g.addColorStop(1, '#b77bff')
-    ctx.fillStyle = 'rgba(138,216,255,0.12)'
+    ctx.fillStyle = 'rgba(245,244,239,0.16)'
     ctx.fill()
-    ctx.strokeStyle = g
-    ctx.lineWidth = 1.5
+    ctx.strokeStyle = '#F5F4EF'
+    ctx.lineWidth = Math.max(1.5, W / 300)
     ctx.stroke()
   },
 
@@ -115,7 +114,7 @@ $$D = \\frac{\\log 4}{\\log 3} \\approx 1.2619$$
     let dpr = 1
 
     const state = { shape: 'snowflake' as Shape, depth: 3, angle: 60, ghost: false, fill: true, t: 1 }
-    const homeView = (): View => ({ cx: 0, cy: state.shape === 'curve' ? 0.05 : 0.0, scale: Math.max(2.9 / W, 2.75 / H) })
+    const homeView = (): View => ({ cx: 0, cy: state.shape === 'curve' ? 0.2 : 0.16, scale: Math.max(2.9 / W, 3.1 / H) })
 
     const pz = new PanZoom(stage, { view: { cx: 0, cy: 0, scale: 0.01 }, minScale: 1e-7, maxScale: 0.05, onChange: () => requestDraw() })
     let first = true
@@ -146,14 +145,14 @@ $$D = \\frac{\\log 4}{\\log 3} \\approx 1.2619$$
 
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      ctx.fillStyle = '#0b0d17'
+      ctx.fillStyle = '#E4472B'
       ctx.fillRect(0, 0, W, H)
       const angle = (state.angle * Math.PI) / 180
       const closed = state.shape !== 'curve'
 
       if (state.ghost && state.depth > 0) {
         path(kochPoints(state.shape, state.depth - 1, angle), closed)
-        ctx.strokeStyle = 'rgba(255,209,102,0.55)'
+        ctx.strokeStyle = 'rgba(22,22,26,0.6)'
         ctx.setLineDash([4, 4])
         ctx.lineWidth = 1.25
         ctx.stroke()
@@ -162,16 +161,12 @@ $$D = \\frac{\\log 4}{\\log 3} \\approx 1.2619$$
 
       const p = kochPoints(state.shape, state.depth, angle, state.t)
       path(p, closed)
-      const g = ctx.createLinearGradient(0, 0, W, H)
-      g.addColorStop(0, '#8ad8ff')
-      g.addColorStop(0.5, '#a9a6ff')
-      g.addColorStop(1, '#ff8fd0')
       if (state.fill && closed) {
-        ctx.fillStyle = 'rgba(138,216,255,0.10)'
+        ctx.fillStyle = 'rgba(245,244,239,0.16)'
         ctx.fill('evenodd')
       }
-      ctx.strokeStyle = g
-      ctx.lineWidth = state.depth > 6 ? 1 : 1.6
+      ctx.strokeStyle = '#F5F4EF'
+      ctx.lineWidth = state.depth > 6 ? 1.1 : 2
       ctx.lineJoin = 'round'
       ctx.stroke()
       updateStats()

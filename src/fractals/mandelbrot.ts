@@ -1,6 +1,6 @@
 import { autoSize, buttons, fmtNum, group, h, readout, toast, toggle } from '../ui'
 import { PanZoom, type View } from '../panzoom'
-import { PALETTES, autoIterations, createEscapeRenderer, escapeControls, iterate, paletteColor } from './escape'
+import { PALETTES, autoIterations, createEscapeRenderer, escapeControls, fieldMix, hexRgb, iterate, paletteColor } from './escape'
 import type { Fractal } from './types'
 
 const fitHome = (el: HTMLElement): View => ({ cx: -0.6, cy: 0, scale: Math.max(3.4 / (el.clientWidth || 800), 2.5 / (el.clientHeight || 600)) })
@@ -20,8 +20,11 @@ export const mandelbrot: Fractal = {
   tagline: 'One tiny formula, $z \\mapsto z^2 + c$, and a coastline of infinite detail.',
   year: '1980',
   discoverer: 'Benoit Mandelbrot',
-  dimension: '2 (boundary)',
-  accent: '#7cf3ff',
+  dimension: '2',
+  dimensionLabel: 'Dimension of its edge',
+  field: '#1D3FBB',
+  onField: '#F5F4EF',
+  accent: '#1D3FBB',
   hint: 'Drag to pan · scroll or pinch to zoom · double-click to dive · click a point to see its orbit',
   learn: `
 <h2>What am I looking at?</h2>
@@ -58,7 +61,7 @@ $$z_{n+1} = z_n^2 + c$$
 `,
 
   thumbnail(canvas) {
-    escapeThumb(canvas, (x, y) => [0, 0, x, y], { cx: -0.65, cy: 0, w: 3.2 }, PALETTES[0])
+    escapeThumb(canvas, (x, y) => [0, 0, x, y], { cx: -0.65, cy: 0, w: 3.0 }, PALETTES[0])
   },
 
   mount({ stage, controls, stats, params, setExport, setReset }) {
@@ -149,7 +152,7 @@ $$z_{n+1} = z_n^2 + c$$
     ])
     juliaBtn.title = 'Click a point on the set first'
 
-    const esc = escapeControls(controls, draw, { iter: 200 })
+    const esc = escapeControls(controls, draw, { iter: 200, palette: 'cobalt' })
 
     // ---- Stats ----------------------------------------------------------
     const show = readout(stats)
@@ -197,13 +200,13 @@ $$z_{n+1} = z_n^2 + c$$
         octx.stroke()
       }
       for (let i = 0; i < Math.min(n, 60); i++) {
-        octx.fillStyle = i === 0 ? '#ffd166' : 'rgba(255,255,255,0.9)'
+        octx.fillStyle = i === 0 ? '#F2B705' : 'rgba(255,255,255,0.9)'
         octx.beginPath()
         octx.arc(sx(pts[2 * i]), sy(pts[2 * i + 1]), i === 0 ? 4 : 2.2, 0, Math.PI * 2)
         octx.fill()
       }
       // the point c itself
-      octx.strokeStyle = '#ffd166'
+      octx.strokeStyle = '#F2B705'
       octx.lineWidth = 2
       octx.beginPath()
       octx.arc(sx(p.x), sy(p.y), 7, 0, Math.PI * 2)
@@ -234,7 +237,9 @@ export function escapeThumb(
   const H = canvas.height
   const ctx = canvas.getContext('2d')!
   const img = ctx.createImageData(W, H)
-  const s = view.w / W
+  const s = view.w / Math.min(W, H * 1.6)
+  const field = hexRgb(pal.field)
+  const interior = hexRgb(pal.interior)
   for (let j = 0; j < H; j++) {
     for (let i = 0; i < W; i++) {
       const x = view.cx + (i - W / 2) * s
@@ -252,13 +257,12 @@ export function escapeThumb(
         r2 = a * a + b * b
         if (r2 > 256) break
       }
-      let col = pal.interior
+      let col = interior
       if (n < max) {
         const sn = n - Math.log2(Math.log2(r2)) + 4
-        col = paletteColor(pal, Math.sqrt(Math.max(sn, 0)) * 0.12)
-        const u = Math.min(1, Math.max(0, (sn - 1.5) / 14.5))
-        const k = 0.06 + 0.94 * u * u * (3 - 2 * u)
-        col = [col[0] * k, col[1] * k, col[2] * k]
+        const c = paletteColor(pal, Math.sqrt(Math.max(sn, 0)) * 0.12)
+        const k = fieldMix(sn)
+        col = [field[0] + (c[0] - field[0]) * k, field[1] + (c[1] - field[1]) * k, field[2] + (c[2] - field[2]) * k]
       }
       const o = (j * W + i) * 4
       img.data[o] = col[0] * 255

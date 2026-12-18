@@ -1,4 +1,5 @@
-import '@fontsource-variable/inter'
+import '@fontsource-variable/schibsted-grotesk'
+import '@fontsource-variable/source-serif-4'
 import '@fontsource-variable/jetbrains-mono'
 import 'katex/dist/katex.min.css'
 import './style.css'
@@ -11,7 +12,7 @@ const view = document.getElementById('view')!
 const nav = document.getElementById('nav')!
 
 for (const f of FRACTALS) {
-  nav.append(h('a', { href: `#/${f.id}`, 'data-id': f.id, style: `--accent:${f.accent}` }, h('i', {}), f.name))
+  nav.append(h('a', { href: `#/${f.id}`, 'data-id': f.id, style: `--field:${f.field}` }, h('i', { 'aria-hidden': 'true' }), f.name))
 }
 
 let cleanup: (() => void) | null = null
@@ -45,7 +46,8 @@ function renderFractal(f: Fractal, params: URLSearchParams): () => void {
   const hud = h(
     'div',
     { class: 'hud no-pan' },
-    h('div', { class: 'hud-title' }, h('h1', {}, f.name), h('span', { class: 'chip-static', title: 'Fractal (Hausdorff) dimension' }, `dimension ${f.dimension}`)),
+    h('h1', {}, f.name),
+    h('p', { class: 'hud-dim' }, h('span', {}, f.dimensionLabel ?? 'Fractal dimension'), h('strong', {}, f.dimension)),
   )
   const tools = h('div', { class: 'hud-tools no-pan' })
   const resetBtn = h('button', { type: 'button', class: 'icon-btn', title: 'Reset view', 'aria-label': 'Reset view', html: ICONS.reset })
@@ -65,18 +67,18 @@ function renderFractal(f: Fractal, params: URLSearchParams): () => void {
   const idx = FRACTALS.indexOf(f)
   const next = FRACTALS[(idx + 1) % FRACTALS.length]
   learn.append(
-    h('a', { class: 'next-card', href: `#/${next.id}`, style: `--accent:${next.accent}` }, h('small', {}, 'Next fractal'), h('strong', {}, `${next.name} →`)),
+    h('a', { class: 'next-plate', href: `#/${next.id}`, style: `--field:${next.field};--on-field:${next.onField}` }, h('small', {}, 'Next fractal'), h('strong', {}, next.name)),
   )
 
   const panel = h(
     'aside',
     { class: 'panel' },
-    h('div', { class: 'panel-section' }, h('p', { class: 'lede', html: mathHtml(f.tagline) }), h('p', { class: 'meta' }, `${f.discoverer} · ${f.year}`)),
-    h('div', { class: 'panel-section' }, h('h2', { class: 'section-title' }, 'Controls'), controls),
+    h('div', { class: 'panel-section intro' }, h('p', { class: 'lede', html: mathHtml(f.tagline) }), h('p', { class: 'meta' }, `${f.discoverer}, ${f.year}`)),
+    h('div', { class: 'panel-section' }, h('h2', { class: 'section-title' }, 'Play with it'), controls),
     h('div', { class: 'panel-section' }, h('h2', { class: 'section-title' }, 'By the numbers'), stats),
-    h('div', { class: 'panel-section learn-section' }, h('h2', { class: 'section-title' }, 'Learn'), learn),
+    h('div', { class: 'panel-section learn-section' }, h('h2', { class: 'section-title' }, 'How it works'), learn),
   )
-  const page = h('section', { class: 'fractal-page', style: `--accent:${f.accent}` }, stage, panel)
+  const page = h('section', { class: 'fractal-page', style: `--field:${f.field};--on-field:${f.onField};--accent:${f.accent}` }, stage, panel)
   view.append(page)
 
   // hide the hint after the first interaction
@@ -92,7 +94,6 @@ function renderFractal(f: Fractal, params: URLSearchParams): () => void {
     setExport: (fn) => (exportFn = fn),
     setReset: (fn) => (resetFn = fn),
   })
-  // render math inside control hints added by modules
   return dispose
 }
 
