@@ -15,20 +15,24 @@ Each page has a **Learn** section with the recipe, the maths (rendered with KaTe
 ## Development
 
 ```bash
-npm install
-npm run dev      # http://localhost:5173
-npm run build    # type-check and build to dist/
+pnpm install
+pnpm run dev      # http://localhost:5173
+pnpm run build    # type-check and build to dist/
 ```
 
 Plain TypeScript + Vite, no framework. WebGL for the Mandelbrot, Julia and Menger renderers, Canvas 2D for the rest.
+The look is described in `DESIGN.md`, the audience and purpose in `PRODUCT.md`.
 
 ## Deployment
 
-Every push to `main` builds the site and deploys it to GitHub Pages (`.github/workflows/deploy.yml`).
-The custom domain comes from `public/CNAME` (`fractals.cashil.dev`).
+The site is a Cloudflare Pages project, `fractals`, deployed with wrangler from your own machine (no CI build):
 
-One-time setup:
+```bash
+pnpm exec wrangler login           # once per machine
+pnpm run deploy                    # from a clean, up-to-date main: build and upload to staging, prints the staging URL
+pnpm run deploy -- --promote       # put that same build live
+pnpm run deploy -- --preview       # preview from any branch
+```
 
-1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-2. At your DNS provider for `cashil.dev`, add a `CNAME` record: `fractals` → `cashil.github.io`.
-3. Back in **Settings → Pages**, once the domain check passes, tick **Enforce HTTPS**.
+The first `pnpm run deploy` creates the Pages project. Then add the custom domain once:
+Cloudflare dashboard → Workers & Pages → `fractals` → Custom domains → `fractals.cashil.dev`.
