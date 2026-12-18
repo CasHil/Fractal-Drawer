@@ -25,7 +25,7 @@ The look is described in `DESIGN.md`, the audience and purpose in `PRODUCT.md`.
 
 ## Deployment
 
-The site is a Cloudflare Pages project, `fractals`, deployed with wrangler from your own machine (no CI build):
+The site is a Cloudflare Pages project, `fractals`, deployed with wrangler from your own machine. CI builds only PR previews: `.github/workflows/proof.yml` runs the shared cashil.dev proof (a preview at `pr-<n>.fractals-g9d.pages.dev`, before/after screenshots and a clip per criterion in the PR description). It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repo secrets. Going live stays a local step:
 
 ```bash
 pnpm exec wrangler login           # once per machine
