@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Fractal Drawer · Explore infinite patterns</title>
+    <meta name="description" content="An interactive playground for learning about fractals: the Sierpinski triangle, Koch snowflake, Mandelbrot set, Julia sets and the Menger sponge." />
+    <meta name="theme-color" content="#0b0d17" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#/">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#logo" /></svg>
+          <span>Fractal&nbsp;Drawer</span>
+        </a>
+        <nav class="nav" id="nav" aria-label="Fractals"></nav>
+      </header>
+      <main id="view"></main>
+    </div>
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7cf3ff" />
+          <stop offset="1" stop-color="#b77bff" />
+        </linearGradient>
+        <symbol id="logo" viewBox="0 0 32 32">
+          <path fill="url(#logo-grad)" d="M16 3 29 27H3Z M9.5 15H22.5L16 27Z M12.75 9H19.25L16 15Z M6.25 21H12.75L9.5 27Z M19.25 21H25.75L22.5 27Z" fill-rule="evenodd" />
+        </symbol>
+      </defs>
+    </svg>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
