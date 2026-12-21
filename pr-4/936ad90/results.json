@@ -1,7 +1,5 @@
 {
-  "problems": [
-    "No \"## Criteria\" section in the description. Add one, or write \"None: <why nothing a visitor sees changes>\" under it when nothing a visitor sees changes."
-  ],
-  "none": null,
+  "problems": [],
+  "none": "tooling only, visitors see nothing different.",
   "criteria": []
 }
