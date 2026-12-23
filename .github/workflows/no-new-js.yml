@@ -1,4 +1,4 @@
-name: No new JavaScript
+name: No new JavaScript or comments
 
 # TypeScript, not JavaScript: a PR may not add .js/.mjs/.cjs/.jsx files.
 # See .github/scripts/no_new_js.py.
@@ -21,3 +21,7 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 .github/scripts/no_new_js.py "origin/${{ github.base_ref }}" HEAD
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: CasHil/cashil.dev/.github/actions/no-new-comments@f1614b460f72eb8b3cef95b6b3c5ab41de133c58 # main
