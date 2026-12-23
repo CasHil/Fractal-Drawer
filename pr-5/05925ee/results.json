@@ -150,8 +150,8 @@
     {
       "path": "/#/menger",
       "options": {},
-      "look": "unchecked",
-      "reason": "It looks different on every visit, so it could not be compared.",
+      "look": "same",
+      "reason": null,
       "before": null,
       "after": null
     },
@@ -160,8 +160,8 @@
       "options": {
         "dark": true
       },
-      "look": "unchecked",
-      "reason": "It looks different on every visit, so it could not be compared.",
+      "look": "same",
+      "reason": null,
       "before": null,
       "after": null
     },
